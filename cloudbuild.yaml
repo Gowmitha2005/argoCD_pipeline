@@ -1,0 +1,82 @@
+
+steps:
+
+  # Step 1: Install dependencies and run tests
+  - name: 'node:22-alpine'
+    id: 'Test Node.js Application'
+    dir: 'app'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        npm ci
+        npm test
+
+  # Step 2: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build Node.js Image'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/interns-poc-repo/nodejs-api:$BUILD_ID'
+      - './app'
+
+  # Step 3: Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push Node.js Image'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/interns-poc-repo/nodejs-api:$BUILD_ID'
+
+  # Step 4: Update GitOps repository
+  - name: 'ubuntu:22.04'
+    id: 'Update Kubernetes Manifest'
+    entrypoint: 'bash'
+    secretEnv:
+      - 'GITHUB_TOKEN'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+
+        apt-get update -qq
+        apt-get install -y -qq git
+
+        IMAGE_URI="asia-south1-docker.pkg.dev/$PROJECT_ID/interns-poc-repo/nodejs-api:$BUILD_ID"
+
+        AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$$GITHUB_TOKEN" | base64 -w0)"
+
+        git -c http.extraheader="$$AUTH_HEADER" clone \
+          --branch main \
+          https://github.com/Gowmitha2005/argoCD_pipeline.git \
+          /workspace/gitops
+
+        cd /workspace/gitops
+
+        sed -i "s#image: .*#image: $$IMAGE_URI#" \
+          kubernetes/deployment.yaml
+
+        git config user.name "Cloud Build Bot"
+        git config user.email "cloud-build-bot@example.com"
+
+        git add kubernetes/deployment.yaml
+
+        if git diff --cached --quiet; then
+          echo "No deployment manifest changes."
+          exit 0
+        fi
+
+        git commit -m "Deploy Node.js image $BUILD_ID"
+
+        git -c http.extraheader="$$AUTH_HEADER" push origin main
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/$PROJECT_ID/secrets/github-token/versions/latest
+      env: GITHUB_TOKEN
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/interns-poc-repo/nodejs-api:$BUILD_ID'

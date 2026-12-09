@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sample-nodejs
+  labels:
+    app: nodejs-api
+    environment: poc
