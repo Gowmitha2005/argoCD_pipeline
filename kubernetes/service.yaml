@@ -3,13 +3,10 @@ kind: Service
 metadata:
   name: nodejs-api-service
   namespace: sample-nodejs
-
 spec:
-  type: ClusterIP
-
+  type: LoadBalancer
   selector:
     app: nodejs-api
-
   ports:
     - name: http
       port: 80
