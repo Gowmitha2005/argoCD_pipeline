@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: nodejs-api
   namespace: sample-nodejs
+  labels:
+    app: nodejs-api
+    environment: dev
 spec:
   replicas: 2
 
@@ -14,6 +17,7 @@ spec:
     metadata:
       labels:
         app: nodejs-api
+        environment: dev
 
     spec:
       containers:
