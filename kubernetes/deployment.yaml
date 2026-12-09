@@ -4,7 +4,6 @@ metadata:
   name: nodejs-api
   namespace: sample-nodejs
   labels:
-    app: nodejs-api
     environment: dev
 spec:
   replicas: 2
@@ -16,7 +15,6 @@ spec:
   template:
     metadata:
       labels:
-        app: nodejs-api
         environment: dev
 
     spec:
