@@ -23,7 +23,7 @@ spec:
       containers:
         - name: nodejs-api
 
-          image: asia-south1-docker.pkg.dev/internal-sandbox-446612/interns-poc-repo/nodejs-api:bootstrap
+          image: asia-south1-docker.pkg.dev/internal-sandbox-446612/interns-poc-repo/nodejs-api:054535be-14fd-4a6b-af9b-8cd01a076110
 
           ports:
             - containerPort: 8080
