@@ -66,7 +66,7 @@ steps:
           exit 0
         fi
 
-        git commit -m "Deploy Node.js image $BUILD_ID"
+        git commit -m "Deploy Node.js image $BUILD_ID [skip ci]"
 
         git -c http.extraheader="$$AUTH_HEADER" push origin main
 
